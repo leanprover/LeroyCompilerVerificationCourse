@@ -325,8 +325,8 @@ theorem red_progress :
       intro s
       apply Or.intro_right
       apply Or.elim (c1_ih s)
-      case h.left => grind
-      case h.right =>
+      case left => grind
+      case right =>
         intro h
         apply Exists.elim h
         intro c1' h

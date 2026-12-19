@@ -392,7 +392,7 @@ theorem Update_increasing :
 
 end FixpointJoin
 
-noncomputable instance wrapper (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) : Monotone Store F where
+@[reducible] noncomputable def wrapper (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) : Monotone Store F where
   F_mon := by grind
 
 noncomputable def fixpoint_join' (S : Store) (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) := by
@@ -401,11 +401,11 @@ noncomputable def fixpoint_join' (S : Store) (F : Store → Store) (F_mon : ∀ 
 
 theorem fixpoint_join_increasing (_ : Store) (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) (S1 S2 : Store) : le S1 S2 → le (fixpoint_join' S1 F F_mon) (fixpoint_join' S2 F F_mon) := by
   intro hyp
-  apply @fixpoint_join_smallest S1 F (by grind [wrapper]) (fixpoint_join' S2 F F_mon)
+  apply @fixpoint_join_smallest S1 F (wrapper F F_mon) (fixpoint_join' S2 F F_mon)
   generalize heq : fixpoint_join' S2 F F_mon = fix2
   have : (Le (Join S2 (F fix2)) fix2) := by
     apply Eq_Le
-    · have := @fixpoint_join_eq S2 F (by grind [wrapper])
+    · have := @fixpoint_join_eq S2 F (wrapper F F_mon)
       rw [←heq]
       apply this
   apply Le_trans
