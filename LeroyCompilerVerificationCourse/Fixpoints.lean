@@ -210,7 +210,6 @@ theorem Eq'_sym : ∀ S1 S2, Eq' S1 S2 → Eq' S2 S1 := by
   unfold Le
   intro x n heq2
   unfold Eq' Equal  at heq
-  simp at *
   grind [Equiv.getElem?_eq]
 
 @[grind! .] theorem Le_trans : ∀ S1 S2 S3, Le S1 S2 → Le S2 S3 → Le S1 S3 := by grind

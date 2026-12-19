@@ -360,7 +360,6 @@ theorem Beval_sound :
 @[grind! .] theorem update_characterisation : ∀ S x N y,
   (Update x N S).get? y = if x == y then N else S.get? y := by
     intro S x N y
-    simp
     split
     case isTrue eq =>
       simp at eq
