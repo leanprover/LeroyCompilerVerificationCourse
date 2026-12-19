@@ -122,7 +122,16 @@ theorem live_upper_bound :
 
 theorem live_while_charact (b : bexp) (c : com) (L L' : IdentSet)
   (eq : L' = live (.WHILE b c) L) :
-  (fv_bexp b) ⊆ L' ∧ L ⊆ L' ∧ (live c L') ⊆ L' := by grind
+  (fv_bexp b) ⊆ L' ∧ L ⊆ L' ∧ (live c L') ⊆ L' := by
+    have := fixpoint_charact (fun x => (fv_bexp b ∪ L) ∪ live c x) ((fv_com (.WHILE b c)) ∪ L)
+    grind [-deadcode_fixpoint]
+
+/-
+  From now on, loops are handled through `live_while_charact`: letting `grind`
+  unfold `deadcode_fixpoint` (20 iterations of `deadcode_fixpoint_rec`) only
+  makes it time out.
+-/
+attribute [-grind] deadcode_fixpoint
 
 /-
   10.2 The optimization: dead code elimination
@@ -214,6 +223,7 @@ theorem dce_correct_terminating :
     any_goals grind
     case cexec_while_loop s1 b c1 s2 s3 isTrue EX1 EX2 a_ih a_ih2 =>
       intro L s4 hyp
+      have := live_while_charact b c1 L (live (com.WHILE b c1) L) rfl
       have ⟨t1, ht1, ht2⟩ :=  a_ih (live (.WHILE b c1) L) s4 (by grind)
       have ⟨u1, hu1, hu2⟩ :=  a_ih2 L t1 ht2
       exists u1
@@ -258,4 +268,9 @@ theorem dce_correct_terminating :
         · grind
       exists s1
       grind
-    case cexec_seq => grind [-subset_def] -- TODO: what does wrong?
+    case cexec_seq s1 c1 s2 c2 s3 EX1 EX2 ih1 ih2 =>
+      intro L s4 AG
+      have ⟨t1, ht1, ht2⟩ := ih1 (live c2 L) s4 AG
+      have ⟨u1, hu1, hu2⟩ := ih2 L t1 ht2
+      exists u1
+      grind
