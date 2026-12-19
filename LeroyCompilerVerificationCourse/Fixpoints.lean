@@ -86,6 +86,7 @@ theorem fixpoint_exists_1 [Monotone α F] : ∃ x : α, eq x (F x) := by
 /-
 Unfortunately, we cannot extract the value of the fixpoint.
 -/
+set_option pp.mvars false in
 /--
 error: Tactic `cases` failed with a nested error:
 Tactic `induction` failed: recursor `Exists.casesOn` can only eliminate into `Prop`
@@ -93,7 +94,7 @@ Tactic `induction` failed: recursor `Exists.casesOn` can only eliminate into `Pr
 α : Sort u
 F : α → α
 inst✝ : OrderWithBot α
-motive : (∃ x, eq x (F x)) → Sort ?u.1192
+motive : (∃ x, eq x (F x)) → Sort _
 h_1 : (x : α) → (P : eq x (F x)) → motive ⋯
 fixpoint✝ : ∃ x, eq x (F x)
 ⊢ motive fixpoint✝ after processing
