@@ -982,7 +982,7 @@ theorem match_initial_configs :
       have := code_at.code_at_intro [] C [instr.Ihalt] 0 (by simp [codelen])
       grind
     · simp [compile_program, heq]
-      constructor
+      apply compile_cont.ccont_stop
       grind
 
 theorem compile_program_correct_terminating_2 :
