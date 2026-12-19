@@ -220,7 +220,7 @@ theorem dce_correct_terminating :
   ∃ s1', cexec s1 (dce c L) s1' /\ agree L s' s1' := by
     intro s c s' EXEC
     induction EXEC
-    any_goals grind
+    case cexec_skip => grind
     case cexec_while_loop s1 b c1 s2 s3 isTrue EX1 EX2 a_ih a_ih2 =>
       intro L s4 hyp
       have := live_while_charact b c1 L (live (com.WHILE b c1) L) rfl
