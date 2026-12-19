@@ -36,7 +36,7 @@ open OrderStruct
 -/
 @[grind] def gt {α : Sort u} [OrderStruct α] (x y : α) : Prop := le y x ∧ ¬eq y x
 
-def gt_well_founded {α : Sort u} [OrderStruct α] : WellFounded (gt : α → α → Prop) := by apply @gt_wf
+theorem gt_well_founded {α : Sort u} [OrderStruct α] : WellFounded (gt : α → α → Prop) := by apply @gt_wf
 
 /-
   Let `bot` be a smallest element of `α`.
@@ -86,6 +86,7 @@ theorem fixpoint_exists_1 [Monotone α F] : ∃ x : α, eq x (F x) := by
 /-
 Unfortunately, we cannot extract the value of the fixpoint.
 -/
+set_option pp.mvars false in
 /--
 error: Tactic `cases` failed with a nested error:
 Tactic `induction` failed: recursor `Exists.casesOn` can only eliminate into `Prop`
@@ -93,7 +94,7 @@ Tactic `induction` failed: recursor `Exists.casesOn` can only eliminate into `Pr
 α : Sort u
 F : α → α
 inst✝ : OrderWithBot α
-motive : (∃ x, eq x (F x)) → Sort ?u.1192
+motive : (∃ x, eq x (F x)) → Sort _
 h_1 : (x : α) → (P : eq x (F x)) → motive ⋯
 fixpoint✝ : ∃ x, eq x (F x)
 ⊢ motive fixpoint✝ after processing
@@ -144,7 +145,7 @@ instance : WellFoundedRelation α  where
 /-
   We then prove that the algorithm implemented above indeed calculates the least fixpoint of `F`.
 -/
-@[grind] theorem iterate_correct (x : α) (PRE : le x (F x)) (SMALL : ∀ z, le (F z) z -> le x z) (heq : y = iterate _ F x PRE SMALL ) : eq y (F y) ∧ ∀ z, le (F z) z → le y z := by
+@[grind! .] theorem iterate_correct (x : α) (PRE : le x (F x)) (SMALL : ∀ z, le (F z) z -> le x z) (heq : y = iterate _ F x PRE SMALL ) : eq y (F y) ∧ ∀ z, le (F z) z → le y z := by
   fun_induction iterate
   case case1 x' PRE SMALL isTrue  =>
     constructor
@@ -195,24 +196,23 @@ open Std.HashMap
 
 @[grind] def Eq' (S1 S2 : Store) : Prop := Equal S1 S2
 
-def Eq'_sym : ∀ S1 S2, Eq' S1 S2 → Eq' S2 S1 := by
+theorem Eq'_sym : ∀ S1 S2, Eq' S1 S2 → Eq' S2 S1 := by
   intro S1 S2 hyp
   unfold Eq' Equal at *
   grind [Equiv.symm]
 
-@[grind] theorem Equal_Eq' : ∀ S1 S2, (Equal S1 S2 == true) → Eq' S1 S2 := by grind
+@[grind! .] theorem Equal_Eq' : ∀ S1 S2, (Equal S1 S2 == true) → Eq' S1 S2 := by grind
 
-@[grind] theorem Equal_nEq : ∀ S1 S2, (Equal S1 S2 == false) → ¬Eq' S1 S2 := by grind
+@[grind! .] theorem Equal_nEq : ∀ S1 S2, (Equal S1 S2 == false) → ¬Eq' S1 S2 := by grind
 
-@[grind] theorem Eq_Le : ∀ S1 S2, Eq' S1 S2 → Le S1 S2 := by
+@[grind! .] theorem Eq_Le : ∀ S1 S2, Eq' S1 S2 → Le S1 S2 := by
   intro S1 S2 heq
   unfold Le
   intro x n heq2
   unfold Eq' Equal  at heq
-  simp at *
   grind [Equiv.getElem?_eq]
 
-@[grind] theorem Le_trans : ∀ S1 S2 S3, Le S1 S2 → Le S2 S3 → Le S1 S3 := by grind
+@[grind! .] theorem Le_trans : ∀ S1 S2 S3, Le S1 S2 → Le S2 S3 → Le S1 S3 := by grind
 
 @[grind] def Gt (S1 S2 : Store) := Le S2 S1 ∧ ¬ Eq' S2 S1
 
@@ -239,7 +239,7 @@ theorem hash_set_incl_size_leq (S1 S2 : Store) : Le S2 S1 → List.Subperm (S1.t
   representing abstract stores, that is, the number of "`x` is mapped to `n`" facts
   contained in abstract stores.
 -/
-@[grind] theorem Le_cardinal :
+@[grind! .] theorem Le_cardinal :
   ∀ S T : Store,
   Le T S ->
   S.size <= T.size ∧ (S.size = T.size → Equal S T) := by
@@ -256,7 +256,7 @@ theorem hash_set_incl_size_leq (S1 S2 : Store) : Le S2 S1 → List.Subperm (S1.t
       apply List.Subperm.perm_of_length_le (hash_set_incl_size_leq S T hyp)
       grind
 
-@[grind] theorem Gt_cardinal :
+@[grind! .] theorem Gt_cardinal :
   ∀ S S', Gt S S' -> S.size < S'.size := by
     intro S S' hyp
     unfold Gt at hyp
@@ -298,10 +298,10 @@ variable (F : Store → Store) [Monotone Store F]
 instance : Monotone Store (fun x => Join Init (F x)) where
   F_mon := by
     intro x y le
-    unfold OrderStruct.le at *
-    unfold instOrderStructStore at *
-    simp at *
-    unfold Le at *
+    unfold OrderStruct.le at le ⊢
+    unfold instOrderStructStore at le ⊢
+    simp at le ⊢
+    unfold Le at le ⊢
     intro z n isSome
     have ⟨h1, h2⟩ := (Join_characterization Init (F y) z n).1 isSome
     apply (Join_characterization (Init) (F x) z n).2
@@ -365,16 +365,16 @@ theorem fixpoint_join_smallest :
   This can be done, but we'll need a lot of lemmas about increasing
   functions first.
 -/
-@[grind] theorem Join_increasing :
+@[grind! .] theorem Join_increasing :
   ∀ S1 S2 S3 S4,
   Le S1 S2 -> Le S3 S4 -> Le (Join S1 S3) (Join S2 S4) := by grind
 
-@[grind] theorem Aeval_increasing : ∀ S1 S2, Le S1 S2 ->
+@[grind! .] theorem Aeval_increasing : ∀ S1 S2, Le S1 S2 ->
   ∀ a n, Aeval S2 a = .some n -> Aeval S1 a =.some n := by
     intro S1 S2 LE a
     induction a with grind
 
-@[grind] theorem Beval_increasing : ∀ S1 S2, Le S1 S2 ->
+@[grind! .] theorem Beval_increasing : ∀ S1 S2, Le S1 S2 ->
   ∀ b n, Beval S2 b = .some n -> Beval S1 b = .some n := by
     intro S1 S2 LE b
     induction b
@@ -391,7 +391,7 @@ theorem Update_increasing :
 
 end FixpointJoin
 
-noncomputable instance wrapper (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) : Monotone Store F where
+theorem wrapper (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) : Monotone Store F where
   F_mon := by grind
 
 noncomputable def fixpoint_join' (S : Store) (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) := by
@@ -400,11 +400,11 @@ noncomputable def fixpoint_join' (S : Store) (F : Store → Store) (F_mon : ∀ 
 
 theorem fixpoint_join_increasing (_ : Store) (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) (S1 S2 : Store) : le S1 S2 → le (fixpoint_join' S1 F F_mon) (fixpoint_join' S2 F F_mon) := by
   intro hyp
-  apply @fixpoint_join_smallest S1 F (by grind [wrapper]) (fixpoint_join' S2 F F_mon)
+  apply @fixpoint_join_smallest S1 F (wrapper F F_mon) (fixpoint_join' S2 F F_mon)
   generalize heq : fixpoint_join' S2 F F_mon = fix2
   have : (Le (Join S2 (F fix2)) fix2) := by
     apply Eq_Le
-    · have := @fixpoint_join_eq S2 F (by grind [wrapper])
+    · have := @fixpoint_join_eq S2 F (wrapper F F_mon)
       rw [←heq]
       apply this
   apply Le_trans

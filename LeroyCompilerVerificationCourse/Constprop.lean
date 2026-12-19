@@ -87,7 +87,7 @@ instance [BEq α] [BEq β] [Hashable α] : BEq (Std.HashMap α β) where
   To show the soundness of these simplifications, we show that the
   optimized expressions evaluate to the same values as the original expressions.
 -/
-@[grind] theorem mk_PLUS_CONST_sound :
+@[grind! .] theorem mk_PLUS_CONST_sound :
   ∀ s a n, aeval s (mk_PLUS_CONST a n) = aeval s a + n := by
     intro s a n
     fun_cases mk_PLUS_CONST a n <;> grind
@@ -251,7 +251,7 @@ theorem Le_Top : ∀ S, Le S Top := by
   intros
   grind [Std.HashMap]
 
-@[grind] theorem Join_characterization :
+@[grind! .] theorem Join_characterization :
 ∀ S1 S2 x n,
   (Join S1 S2).get? x = .some n ↔
   S1.get? x = .some n ∧ S2.get? x = .some n := by
@@ -309,7 +309,7 @@ theorem Equal_Le : ∀ S1 S2, Equal S1 S2 -> Le S1 S2 := by
 /-
   These compile-time evaluations are sound, in the following sense.
 -/
-@[grind] theorem Aeval_sound :
+@[grind! .] theorem Aeval_sound :
   ∀ s S, matches' s S ->
   ∀ a n, Aeval S a = .some n -> aeval s a = n := by
     intro s S h1 a n h2
@@ -357,10 +357,9 @@ theorem Beval_sound :
   | .none => S.erase x
   | .some n => S.insert x n
 
-@[grind] theorem update_characterisation : ∀ S x N y,
+@[grind! .] theorem update_characterisation : ∀ S x N y,
   (Update x N S).get? y = if x == y then N else S.get? y := by
     intro S x N y
-    simp
     split
     case isTrue eq =>
       simp at eq
@@ -444,7 +443,7 @@ theorem fixpoint_sound (F : Store → Store) (init_S : Store) (h : S = fixpoint 
 /-
   The soundness of the analysis follows.
 -/
-@[grind] theorem Cexec_sound :
+@[grind! .] theorem Cexec_sound :
   ∀ c s1 s2 S1,
   cexec s1 c s2 -> matches' s1 S1 -> matches' s2 (Cexec S1 c) := by
     intro c
@@ -552,7 +551,7 @@ theorem fixpoint_sound (F : Store → Store) (init_S : Store) (h : S = fixpoint 
   these optimized expressions evaluate to the same values as the original
   expressions.
 -/
-@[grind] theorem cp_aexp_sound :
+@[grind! .] theorem cp_aexp_sound :
   ∀ s S, matches' s S ->
   ∀ a, aeval s (cp_aexp S a) = aeval s a := by
     intro s S AG a

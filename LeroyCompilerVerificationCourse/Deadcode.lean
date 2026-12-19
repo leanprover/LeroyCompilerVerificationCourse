@@ -24,13 +24,13 @@ instance : EmptyCollection IdentSet where
 
 @[grind] axiom union_characterisation (a b : IdentSet) (x : ident) : x ∈ a ∪ b ↔ x ∈ a ∨ x ∈ b
 
-@[grind] theorem union_characterisation2 (a b c : IdentSet) : a ⊆ b ∧ a ⊆ c → a ⊆ (b ∪ c) := by
+@[grind! .] theorem union_characterisation2 (a b c : IdentSet) : a ⊆ b ∧ a ⊆ c → a ⊆ (b ∪ c) := by
   intro ⟨m1, m2⟩
   intro y
   specialize m1 y
   grind
 
-@[grind] theorem insert_characterisation (a : IdentSet) (x : ident) : x ∈ a.insert x := by
+@[grind! .] theorem insert_characterisation (a : IdentSet) (x : ident) : x ∈ a.insert x := by
   grind
 
 /-
@@ -77,14 +77,14 @@ instance : EmptyCollection IdentSet where
 @[grind] noncomputable def deadcode_fixpoint (F : IdentSet → IdentSet) (default : IdentSet) : IdentSet :=
   deadcode_fixpoint_rec F default 20 ∅
 
-@[grind] theorem  fixpoint_charact' (n : Nat) (x : IdentSet)  (F : IdentSet → IdentSet) (default : IdentSet) :
+@[grind! .] theorem  fixpoint_charact' (n : Nat) (x : IdentSet)  (F : IdentSet → IdentSet) (default : IdentSet) :
   ((F (deadcode_fixpoint_rec F default n x)) ⊆ (deadcode_fixpoint_rec F default n x)) ∨ (deadcode_fixpoint_rec F default n x = default) := by
     induction n generalizing x with grind
 
 theorem fixpoint_charact (F : IdentSet → IdentSet) (default : IdentSet) :
     ((F (deadcode_fixpoint F default)) ⊆ (deadcode_fixpoint F default)) ∨ (deadcode_fixpoint F default = default) := by grind
 
-@[grind]
+@[grind! .]
 theorem fixpoint_upper_bound (F : IdentSet → IdentSet) (default : IdentSet) (F_stable : ∀ x , x ⊆ default -> (F x) ⊆ default) : deadcode_fixpoint F default ⊆ default := by
   have : ∀ n : Nat, ∀ x : IdentSet, x ⊆ default → (deadcode_fixpoint_rec F default n x) ⊆ default := by
     intro n
@@ -113,7 +113,7 @@ theorem fixpoint_upper_bound (F : IdentSet → IdentSet) (default : IdentSet) (F
       let default := (fv_com (.WHILE b c)) ∪ L
       deadcode_fixpoint (fun x => L' ∪ (live c x)) default
 
-@[grind]
+@[grind! .]
 theorem live_upper_bound :
   ∀ c L,
    (live c L) ⊆ ((fv_com c) ∪ L) := by
@@ -122,7 +122,16 @@ theorem live_upper_bound :
 
 theorem live_while_charact (b : bexp) (c : com) (L L' : IdentSet)
   (eq : L' = live (.WHILE b c) L) :
-  (fv_bexp b) ⊆ L' ∧ L ⊆ L' ∧ (live c L') ⊆ L' := by grind
+  (fv_bexp b) ⊆ L' ∧ L ⊆ L' ∧ (live c L') ⊆ L' := by
+    have := fixpoint_charact (fun x => (fv_bexp b ∪ L) ∪ live c x) ((fv_com (.WHILE b c)) ∪ L)
+    grind [-deadcode_fixpoint]
+
+/-
+  From now on, loops are handled through `live_while_charact`: letting `grind`
+  unfold `deadcode_fixpoint` (20 iterations of `deadcode_fixpoint_rec`) only
+  makes it time out.
+-/
+attribute [-grind] deadcode_fixpoint
 
 /-
   10.2 The optimization: dead code elimination
@@ -150,7 +159,7 @@ theorem live_while_charact (b : bexp) (c : com) (L L' : IdentSet)
 /-
   Monotonicity property.
 -/
-@[grind] theorem agree_mon :
+@[grind! .] theorem agree_mon :
   ∀ L L' s1 s2,
   agree L' s1 s2 -> L ⊆ L' -> agree L s1 s2 := by grind
 
@@ -158,7 +167,7 @@ theorem live_while_charact (b : bexp) (c : com) (L L' : IdentSet)
   Agreement on the free variables of an expression implies that this
   expression evaluates identically in both stores.
 -/
-@[grind] theorem aeval_agree :
+@[grind! .] theorem aeval_agree :
   ∀ L s1 s2, agree L s1 s2 ->
   ∀ a, (fv_aexp a) ⊆ L -> aeval s1 a = aeval s2 a := by
     intro L s1 s2 AG a
@@ -211,9 +220,10 @@ theorem dce_correct_terminating :
   ∃ s1', cexec s1 (dce c L) s1' /\ agree L s' s1' := by
     intro s c s' EXEC
     induction EXEC
-    any_goals grind
+    case cexec_skip => grind
     case cexec_while_loop s1 b c1 s2 s3 isTrue EX1 EX2 a_ih a_ih2 =>
       intro L s4 hyp
+      have := live_while_charact b c1 L (live (com.WHILE b c1) L) rfl
       have ⟨t1, ht1, ht2⟩ :=  a_ih (live (.WHILE b c1) L) s4 (by grind)
       have ⟨u1, hu1, hu2⟩ :=  a_ih2 L t1 ht2
       exists u1
@@ -258,4 +268,9 @@ theorem dce_correct_terminating :
         · grind
       exists s1
       grind
-    case cexec_seq => grind [-subset_def] -- TODO: what does wrong?
+    case cexec_seq s1 c1 s2 c2 s3 EX1 EX2 ih1 ih2 =>
+      intro L s4 AG
+      have ⟨t1, ht1, ht2⟩ := ih1 (live c2 L) s4 AG
+      have ⟨u1, hu1, hu2⟩ := ih2 L t1 ht2
+      exists u1
+      grind
