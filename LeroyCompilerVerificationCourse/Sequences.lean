@@ -110,7 +110,7 @@ def infseq {α} (R : α → α → Prop) : α → Prop :=
   coinductive_fixpoint
 
 -- Application of the rewrite rule
-def infseq_fixpoint {α} (R : α → α → Prop) (x : α) :
+theorem infseq_fixpoint {α} (R : α → α → Prop) (x : α) :
     infseq R x = ∃ y, R x y ∧ infseq R y := by
   rw [infseq]
 
@@ -150,7 +150,7 @@ theorem infseq_coinduction_principle_2
   if all finite transition sequences starting at `x` can be extended,
   `infseq R x` holds.
 -/
-def infseq_if_all_seq_inf (R : α → α → Prop) : ∀ x, all_seq_inf R x → infseq R x := by
+theorem infseq_if_all_seq_inf (R : α → α → Prop) : ∀ x, all_seq_inf R x → infseq R x := by
   apply infseq.coinduct
   intro x H
   apply Exists.elim (H x (by grind))

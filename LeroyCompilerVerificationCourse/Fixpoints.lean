@@ -36,7 +36,7 @@ open OrderStruct
 -/
 @[grind] def gt {α : Sort u} [OrderStruct α] (x y : α) : Prop := le y x ∧ ¬eq y x
 
-def gt_well_founded {α : Sort u} [OrderStruct α] : WellFounded (gt : α → α → Prop) := by apply @gt_wf
+theorem gt_well_founded {α : Sort u} [OrderStruct α] : WellFounded (gt : α → α → Prop) := by apply @gt_wf
 
 /-
   Let `bot` be a smallest element of `α`.
@@ -196,7 +196,7 @@ open Std.HashMap
 
 @[grind] def Eq' (S1 S2 : Store) : Prop := Equal S1 S2
 
-def Eq'_sym : ∀ S1 S2, Eq' S1 S2 → Eq' S2 S1 := by
+theorem Eq'_sym : ∀ S1 S2, Eq' S1 S2 → Eq' S2 S1 := by
   intro S1 S2 hyp
   unfold Eq' Equal at *
   grind [Equiv.symm]
@@ -392,7 +392,7 @@ theorem Update_increasing :
 
 end FixpointJoin
 
-@[reducible] noncomputable def wrapper (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) : Monotone Store F where
+theorem wrapper (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) : Monotone Store F where
   F_mon := by grind
 
 noncomputable def fixpoint_join' (S : Store) (F : Store → Store) (F_mon : ∀ x y, le x y → le (F x) (F y)) := by
