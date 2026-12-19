@@ -12,6 +12,8 @@ import LeroyCompilerVerificationCourse.Sequences
 -/
 def ident := String deriving BEq, Repr, Hashable
 
+instance : LawfulBEq ident := inferInstanceAs (LawfulBEq String)
+
 /-
   The abstract syntax: an arithmetic expression is either...
 -/

@@ -299,10 +299,10 @@ variable (F : Store → Store) [Monotone Store F]
 instance : Monotone Store (fun x => Join Init (F x)) where
   F_mon := by
     intro x y le
-    unfold OrderStruct.le at *
-    unfold instOrderStructStore at *
-    simp at *
-    unfold Le at *
+    unfold OrderStruct.le at le ⊢
+    unfold instOrderStructStore at le ⊢
+    simp at le ⊢
+    unfold Le at le ⊢
     intro z n isSome
     have ⟨h1, h2⟩ := (Join_characterization Init (F y) z n).1 isSome
     apply (Join_characterization (Init) (F x) z n).2
