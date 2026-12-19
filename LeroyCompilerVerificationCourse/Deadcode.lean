@@ -24,13 +24,13 @@ instance : EmptyCollection IdentSet where
 
 @[grind] axiom union_characterisation (a b : IdentSet) (x : ident) : x ∈ a ∪ b ↔ x ∈ a ∨ x ∈ b
 
-@[grind] theorem union_characterisation2 (a b c : IdentSet) : a ⊆ b ∧ a ⊆ c → a ⊆ (b ∪ c) := by
+@[grind! .] theorem union_characterisation2 (a b c : IdentSet) : a ⊆ b ∧ a ⊆ c → a ⊆ (b ∪ c) := by
   intro ⟨m1, m2⟩
   intro y
   specialize m1 y
   grind
 
-@[grind] theorem insert_characterisation (a : IdentSet) (x : ident) : x ∈ a.insert x := by
+@[grind! .] theorem insert_characterisation (a : IdentSet) (x : ident) : x ∈ a.insert x := by
   grind
 
 /-
@@ -77,14 +77,14 @@ instance : EmptyCollection IdentSet where
 @[grind] noncomputable def deadcode_fixpoint (F : IdentSet → IdentSet) (default : IdentSet) : IdentSet :=
   deadcode_fixpoint_rec F default 20 ∅
 
-@[grind] theorem  fixpoint_charact' (n : Nat) (x : IdentSet)  (F : IdentSet → IdentSet) (default : IdentSet) :
+@[grind! .] theorem  fixpoint_charact' (n : Nat) (x : IdentSet)  (F : IdentSet → IdentSet) (default : IdentSet) :
   ((F (deadcode_fixpoint_rec F default n x)) ⊆ (deadcode_fixpoint_rec F default n x)) ∨ (deadcode_fixpoint_rec F default n x = default) := by
     induction n generalizing x with grind
 
 theorem fixpoint_charact (F : IdentSet → IdentSet) (default : IdentSet) :
     ((F (deadcode_fixpoint F default)) ⊆ (deadcode_fixpoint F default)) ∨ (deadcode_fixpoint F default = default) := by grind
 
-@[grind]
+@[grind! .]
 theorem fixpoint_upper_bound (F : IdentSet → IdentSet) (default : IdentSet) (F_stable : ∀ x , x ⊆ default -> (F x) ⊆ default) : deadcode_fixpoint F default ⊆ default := by
   have : ∀ n : Nat, ∀ x : IdentSet, x ⊆ default → (deadcode_fixpoint_rec F default n x) ⊆ default := by
     intro n
@@ -113,7 +113,7 @@ theorem fixpoint_upper_bound (F : IdentSet → IdentSet) (default : IdentSet) (F
       let default := (fv_com (.WHILE b c)) ∪ L
       deadcode_fixpoint (fun x => L' ∪ (live c x)) default
 
-@[grind]
+@[grind! .]
 theorem live_upper_bound :
   ∀ c L,
    (live c L) ⊆ ((fv_com c) ∪ L) := by
@@ -150,7 +150,7 @@ theorem live_while_charact (b : bexp) (c : com) (L L' : IdentSet)
 /-
   Monotonicity property.
 -/
-@[grind] theorem agree_mon :
+@[grind! .] theorem agree_mon :
   ∀ L L' s1 s2,
   agree L' s1 s2 -> L ⊆ L' -> agree L s1 s2 := by grind
 
@@ -158,7 +158,7 @@ theorem live_while_charact (b : bexp) (c : com) (L L' : IdentSet)
   Agreement on the free variables of an expression implies that this
   expression evaluates identically in both stores.
 -/
-@[grind] theorem aeval_agree :
+@[grind! .] theorem aeval_agree :
   ∀ L s1 s2, agree L s1 s2 ->
   ∀ a, (fv_aexp a) ⊆ L -> aeval s1 a = aeval s2 a := by
     intro L s1 s2 AG a

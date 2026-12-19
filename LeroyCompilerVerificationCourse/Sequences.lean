@@ -9,17 +9,17 @@ Authors: Wojciech Różowski
 
   Zero, one or several transitions: reflexive, transitive closure of `R`.
 -/
-@[grind] inductive star (R : α → α → Prop) : α → α → Prop where
+@[grind!] inductive star (R : α → α → Prop) : α → α → Prop where
   | star_refl : ∀ x : α, star R x x
   | star_step : ∀ {x y z}, R x y → star R y z → star R x z
 
 -- Whenever we have `star R y z` and want to prove `star R x z`, look for `R x y`:
 attribute [grind =>] star.star_step
 
-@[grind] theorem star_one (R : α → α → Prop) {a b : α} (h : R a b) : star R a b :=
+@[grind! .] theorem star_one (R : α → α → Prop) {a b : α} (h : R a b) : star R a b :=
   star.star_step h (by grind)
 
-@[grind] theorem star_trans {α} (R : α → α → Prop) (a b : α) (sab : star R a b) : ∀ c : α, star R b c → star R a c := by
+@[grind! .] theorem star_trans {α} (R : α → α → Prop) (a b : α) (sab : star R a b) : ∀ c : α, star R b c → star R a c := by
   induction sab with grind
 
 /-
@@ -36,10 +36,10 @@ grind_pattern plus.plus_left => star R b c, plus R a c
 theorem plus_one {a b} (h : R a b) : plus R a b :=
   plus.plus_left h (by grind)
 
-@[grind] theorem plus_star {a b} (h : plus R a b) : star R a b := by
+@[grind! .] theorem plus_star {a b} (h : plus R a b) : star R a b := by
     grind
 
-@[grind] theorem plus_star_trans (R : α → α → Prop) : ∀ (a b c : α), star R a b → plus R b c → plus R a c := by
+@[grind! .] theorem plus_star_trans (R : α → α → Prop) : ∀ (a b c : α), star R a b → plus R b c → plus R a c := by
   intro a b c s p
   induction s
   case star_refl => grind
@@ -201,7 +201,7 @@ theorem finseq_unique :
 /-
   A state cannot both diverge and terminate on an irreducible state.
 -/
-@[grind] theorem infseq_star_inv  : ∀ a b, star R a b → infseq R a → infseq R b := by
+@[grind! .] theorem infseq_star_inv  : ∀ a b, star R a b → infseq R a → infseq R b := by
   intro a b sab ia
   induction sab with grind [infseq]
 

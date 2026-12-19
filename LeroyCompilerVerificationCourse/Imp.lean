@@ -169,7 +169,7 @@ def Euclidean_division :=
   However, instead of computable functions, we can use a relation `cexec s c s'` that holds iff command `c`, started in state `s`, terminates with state `s'`.  This relation can easily be defined as a Lean inductive predicate:
 -/
 
-@[grind] inductive cexec : store → com → store → Prop where
+@[grind!] inductive cexec : store → com → store → Prop where
   | cexec_skip :
       cexec s .SKIP s
   | cexec_assign :
@@ -187,7 +187,7 @@ def Euclidean_division :=
       beval s b = true -> cexec s c s' -> cexec s' (.WHILE b c) s'' ->
       cexec s (.WHILE b c) s''
 
-attribute [grind] cexec.cexec_skip
+attribute [grind! .] cexec.cexec_skip
 attribute [grind <=] cexec.cexec_seq
 
 /-
@@ -294,7 +294,7 @@ theorem cexec_bounded_complete (s s' : store) (c : com) :
 
   `c'` is the residual command, capturing all the computations that remain to be done.
 -/
-@[grind] inductive red : com × store → com × store → Prop where
+@[grind!] inductive red : com × store → com × store → Prop where
   | red_assign : ∀ x a s,
       red (.ASSIGN x a, s) (.SKIP, update x (aeval s a) s)
   | red_seq_done : ∀ c s,
@@ -339,7 +339,7 @@ def goes_wrong (c : com) (s : store) : Prop := ∃ c', ∃ s', star red (c, s) (
 /-
   Sequences of reductions can go under a sequence context, generalizing rule `.red_seq_step`.
 -/
-@[grind] theorem red_seq_steps (c2 c c' : com) (s s' : store) : star red (c, s) (c', s') → star red ((c;;c2), s) ((c';;c2), s') := by
+@[grind! .] theorem red_seq_steps (c2 c c' : com) (s s' : store) : star red (c, s) (c', s') → star red ((c;;c2), s) ((c';;c2), s') := by
   intro H
   generalize h₁ : (c, s) = v₁
   generalize h₂ : (c', s') = v₂
@@ -387,7 +387,7 @@ theorem cexec_to_reds (s s' : store) (c : com) : cexec s c s' → star red (c, s
 /-
   The reverse implication, from small-step to big-step, is more subtle. The key lemma is the following, showing that one step of reduction followed by a big-step evaluation to a final state can be collapsed into a single big-step evaluation to that final state.
 -/
-@[grind] theorem red_append_cexec (c1 c2 : com) (s1 s2 : store) (h : red (c1, s1) (c2, s2)) (h₂ : cexec s2 c2 s) :
+@[grind! .] theorem red_append_cexec (c1 c2 : com) (s1 s2 : store) (h : red (c1, s1) (c2, s2)) (h₂ : cexec s2 c2 s) :
     cexec s1 c1 s := by
   generalize heq1 : (c1, s1) = h1 at h
   generalize heq2 : (c2, s2) = h2 at h
@@ -414,7 +414,7 @@ theorem reds_to_cexec (s s' : store) (c : com) (h : star red (c, s) (.SKIP, s'))
 
   The syntax of continuations is as follows:
 -/
-@[grind] inductive cont where
+@[grind!] inductive cont where
 | Kstop
 | Kseq (c : com) (k : cont)
 | Kwhile (b : bexp) (c : com) (k : cont)

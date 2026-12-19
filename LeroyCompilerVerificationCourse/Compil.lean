@@ -21,7 +21,7 @@ import LeroyCompilerVerificationCourse.Imp
 
   Here is the instruction set of the machine:
 -/
-@[grind] inductive instr : Type where
+@[grind!] inductive instr : Type where
   | Iconst (n : Int)            /-r push the integer `n` -/
   | Ivar (x : ident)            /-r push the current value of variable `x` -/
   | Isetvar (x : ident)         /-r pop an integer and assign it to variable `x` -/
@@ -69,7 +69,7 @@ def config : Type := Int × stack × store
   There is one transition for each kind of instruction,
   except `.Ihalt`, which has no transition.
 -/
-@[grind] inductive transition (C : List instr) : config → config → Prop where
+@[grind!] inductive transition (C : List instr) : config → config → Prop where
   | trans_const : ∀ pc stk s n,
       instr_at C pc = .some (.Iconst n) →
       transition C (pc    , stk     , s)
@@ -232,7 +232,7 @@ def smart_Ibranch (d : Int) : List instr :=
   sequence `C = C1 ++ C2 ++ C3`.  The following predicate
   `code_at C pc C2` does just this.
 -/
-@[grind] inductive code_at : List instr → Int → List instr → Prop where
+@[grind!] inductive code_at : List instr → Int → List instr → Prop where
   | code_at_intro : ∀ C1 C2 C3 pc,
       pc = codelen C1 ->
       code_at (C1 ++ C2 ++ C3) pc C2
@@ -258,7 +258,7 @@ def smart_Ibranch (d : Int) : List instr :=
     intro i c2 c1 pc
     induction c1 generalizing pc with grind
 
-@[grind] theorem instr_at_app :
+@[grind! .] theorem instr_at_app :
   ∀ i c2 c1 pc,
   pc = codelen c1 ->
   instr_at (c1 ++ (i :: c2)) pc = .some i := by
@@ -276,7 +276,7 @@ theorem code_at_head :
     case code_at_intro c1 c2 c3 oc a =>
       induction c1 generalizing oc with grind
 
-@[grind] theorem code_at_tail :
+@[grind! .] theorem code_at_tail :
    ∀ C pc i C',
   code_at C pc (i :: C') →
   code_at C (pc + 1) C' := by
@@ -286,7 +286,7 @@ theorem code_at_head :
       have s : c1 ++ i :: C' ++ c3 = c1 ++ [i] ++ C' ++ c3 := by grind
       grind
 
-@[grind] theorem code_at_app_left :
+@[grind! .] theorem code_at_app_left :
   ∀ C pc C1 C2,
   code_at C pc (C1 ++ C2) ->
   code_at C pc C1 := by
@@ -296,7 +296,7 @@ theorem code_at_head :
       have := code_at.code_at_intro c1 m1 (m2 ++ c3) pc a
       grind
 
-@[grind] theorem code_at_app_right :
+@[grind! .] theorem code_at_app_right :
   ∀ C pc C1 C2,
   code_at C pc (C1 ++ C2) ->
   code_at C (pc + codelen C1) C2 := by
@@ -306,7 +306,7 @@ theorem code_at_head :
       have := code_at.code_at_intro (b ++ c1) c2 e (pc + codelen c1) (by grind)
       grind
 
-@[grind] theorem code_at_app_right2 : ∀ C pc C1 C2 C3,
+@[grind! .] theorem code_at_app_right2 : ∀ C pc C1 C2 C3,
   code_at C pc (C1 ++ C2 ++ C3) →
   code_at C (pc + codelen C1) C2 := by
     intro C pc c1 c2 c3 h
@@ -315,7 +315,7 @@ theorem code_at_head :
       have := code_at.code_at_intro (b ++ c1) c2 (c3 ++ e) (pc + codelen c1) (by grind)
       grind
 
-@[grind] theorem code_at_nil : ∀ C pc C1,
+@[grind! .] theorem code_at_nil : ∀ C pc C1,
   code_at C pc C1 -> code_at C pc [] := by
     intro C pc c1 h
     cases h
@@ -323,7 +323,7 @@ theorem code_at_head :
       have := code_at.code_at_intro b [] (c1 ++ e) pc a
       grind
 
-@[grind] theorem instr_at_code_at_nil :
+@[grind! .] theorem instr_at_code_at_nil :
   ∀ C pc i, instr_at C pc = .some i -> code_at C pc [] := by
     intro C pc i h
     induction C generalizing pc i
@@ -332,7 +332,7 @@ theorem code_at_head :
       have := code_at.code_at_intro [] [] (f :: t) pc
       grind
 
-@[grind] theorem code_at_to_instr_at : code_at C pc (c1 ++ i :: c2) → instr_at C (pc + codelen c1) = .some i := by
+@[grind! .] theorem code_at_to_instr_at : code_at C pc (c1 ++ i :: c2) → instr_at C (pc + codelen c1) = .some i := by
   grind
 
 /-
